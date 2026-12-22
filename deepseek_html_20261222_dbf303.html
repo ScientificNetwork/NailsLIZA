@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Прайс лист — Маникюр</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f2eee4;
+      --bg-card: #f8f5ee;
+      --text: #111111;
+      --muted: #555;
+      --border: #d8d2c5;
+      --ok: #2e7d32;
+      --shadow: 0 12px 30px rgba(0,0,0,0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(0,0,0,0.035) 1px, transparent 1px),
+        radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(255,255,255,0.4), rgba(210,200,180,0.15));
+      background-size: 9px 9px, 13px 13px, 100% 100%;
+      background-position: 0 0, 4px 4px, 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 60px;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(248, 245, 238, 0.72);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: 6px;
+      padding: 28px 28px 34px;
+      box-shadow: 0 8px 24px rgba(80,70,50,0.08);
+    }
+
+    h1 {
+      margin: 0 0 34px;
+      text-align: center;
+      font-size: clamp(32px, 5vw, 46px);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 36px;
+      align-items: start;
+      margin-bottom: 42px;
+    }
+
+    .price-item {
+      font-size: clamp(19px, 2.5vw, 25px);
+      line-height: 1.18;
+      font-weight: 600;
+      white-space: pre-line;
+    }
+
+    .price-left { text-align: left; }
+    .price-right { text-align: left; padding-top: 2px; }
+
+    .pedicure-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      margin-bottom: 40px;
+      font-size: clamp(19px, 2.5vw, 25px);
+      line-height: 1.18;
+      font-weight: 600;
+    }
+
+    .pedicure-block .line {
+      white-space: pre-line;
+    }
+
+    .book-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 34px;
+    }
+
+    .btn-book {
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      background: #1a1a1a;
+      border: 1px solid #1a1a1a;
+      border-radius: 2px;
+      padding: 14px 40px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      transition: background .15s ease, color .15s ease;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .btn-book:hover { background: #fff; color: #1a1a1a; }
+    .btn-book:active { transform: translateY(1px); }
+
+    .info-block {
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 28px;
+      font-size: 16px;
+      color: #222;
+    }
+    .info-block h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .info-block p { margin: 0; line-height: 1.45; color: var(--muted); }
+    .info-block a { color: #1a1a1a; text-decoration: underline; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 14, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border-radius: 6px;
+      padding: 24px 22px 26px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e6e0d4;
+      position: relative;
+      font-family: inherit;
+    }
+
+    .modal h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      color: #333;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 16px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .service-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 600;
+      user-select: none;
+      transition: background .15s, border-color .15s;
+    }
+    .service-option:hover { background: #faf7f0; }
+    .service-option input { accent-color: #222; width: 17px; height: 17px; flex: 0 0 auto; }
+    .service-option.checked { border-color: #222; background: #f0ece1; }
+
+    .dates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+      gap: 8px;
+    }
+
+    .date-btn {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 2px;
+      padding: 9px 6px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      transition: background .15s, border-color .15s;
+    }
+    .date-btn small { display: block; font-weight: 600; color: #666; font-size: 12px; }
+    .date-btn:hover { background: #faf7f0; }
+    .date-btn.selected { background: #222; color: #fff; border-color: #222; }
+    .date-btn.selected small { color: #ddd; }
+
+    .times-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .time-btn {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 2px;
+      padding: 10px 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      transition: background .15s, border-color .15s;
+    }
+    .time-btn small { display: block; font-weight: 600; color: #666; font-size: 11.5px; }
+    .time-btn:hover { background: #faf7f0; }
+    .time-btn.selected { background: #222; color: #fff; border-color: #222; }
+    .time-btn.selected small { color: #ddd; }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .input-row input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 11px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: #fff;
+      outline: none;
+    }
+    .input-row input:focus { border-color: #222; }
+
+    .summary {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 2px;
+      background: #fff;
+      border: 1px dashed #bfb7a6;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    .summary .ok { color: var(--ok); font-weight: 800; margin-right: 4px; }
+    .summary .empty { color: #888; }
+    .summary-total {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #eee;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .btn-submit {
+      flex: 1 1 180px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 2px;
+      border: 1px solid #1a1a1a;
+      cursor: pointer;
+      transition: opacity .15s, background .15s, color .15s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-tg { background: #1a1a1a; color: #fff; }
+    .btn-tg:hover:not(:disabled) { background: #fff; color: #1a1a1a; }
+    .btn-email { background: #fff; color: #1a1a1a; }
+    .btn-email:hover:not(:disabled) { background: #1a1a1a; color: #fff; }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 14px;
+      text-align: center;
+      min-height: 20px;
+      font-weight: 700;
+    }
+    .status-msg.success { color: var(--ok); }
+    .status-msg.error { color: #b71c1c; }
+
+    @media (max-width: 560px) {
+      .sheet { padding: 20px 16px 26px; }
+      .price-grid { gap: 14px 18px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .info-block { grid-template-columns: 1fr; }
+      .input-row { grid-template-columns: 1fr; }
+      .times-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="sheet">
+    <h1>Прайс лист</h1>
+
+    <section class="price-grid" aria-label="Прайс лист">
+      <div class="price-item price-left">Наращивание
+короткое -200</div>
+      <div class="price-item price-right">Гель лак -150</div>
+
+      <div class="price-item price-left">Наращивание
+среднее -250</div>
+      <div class="price-item price-right">Обычный лак -100</div>
+
+      <div class="price-item price-left">Наращивание
+длинное -300</div>
+      <div class="price-item price-right">Комбинированный
+маникюр- 50</div>
+    </section>
+
+    <section class="pedicure-block" aria-label="Педикюр">
+      <div class="line">Педикюр без покрытия -
+50рублей</div>
+      <div class="line">Педикюр с гель лаком -
+150</div>
+      <div class="line">Педикюр с обычным
+лаком -100</div>
+    </section>
+
+    <div class="book-wrap">
+      <button class="btn-book" id="openModalBtn" type="button">Записаться</button>
+    </div>
+
+    <section class="info-block">
+      <div>
+        <h3>Адрес</h3>
+        <p>г. Ваш город, ул. Ваша улица, д. 1<br>(здесь будет ваш адрес)</p>
+      </div>
+      <div>
+        <h3>Контакты</h3>
+        <p>Telegram: <a href="https://t.me/lizaAfea" target="_blank" rel="noopener">@lizaAfea</a><br>
+        Email: <a href="mailto:lizaovi@icloud.com">lizaovi@icloud.com</a></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="close-btn" id="closeModalBtn" type="button" aria-label="Закрыть">×</button>
+      <h2 id="modalTitle">Запись на маникюр</h2>
+
+      <div class="section-title">1. Выберите услугу (можно несколько)</div>
+      <div class="services-grid" id="servicesGrid"></div>
+
+      <div class="section-title">2. Выберите дату (7 дней вперёд)</div>
+      <div class="dates-grid" id="datesGrid"></div>
+
+      <div class="section-title">3. Выберите время (сеанс 1 ч 30 мин)</div>
+      <div class="times-grid" id="timesGrid"></div>
+
+      <div class="section-title">4. Ваши контакты</div>
+      <div class="input-row">
+        <input type="text" id="clientName" placeholder="Ваше имя" autocomplete="name">
+        <input type="text" id="clientContact" placeholder="Телефон или Telegram" autocomplete="tel">
+      </div>
+
+      <div class="summary" id="summaryBox" aria-live="polite"></div>
+
+      <div class="submit-row">
+        <button class="btn-submit btn-tg" id="sendTgBtn" type="button" disabled>Отправить в Telegram</button>
+        <button class="btn-submit btn-email" id="sendEmailBtn" type="button" disabled>Отправить на Email</button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      email: "lizaovi@icloud.com",
+      telegramUsername: "lizaAfea",
+      telegramBotToken: "",
+      telegramChatId: ""
+    };
+
+    const SERVICES = [
+      { id: "ext-short", label: "Наращивание короткое", price: 200 },
+      { id: "ext-medium", label: "Наращивание среднее", price: 250 },
+      { id: "ext-long", label: "Наращивание длинное", price: 300 },
+      { id: "gel-polish", label: "Гель лак", price: 150 },
+      { id: "regular-polish", label: "Обычный лак", price: 100 },
+      { id: "combo-manicure", label: "Комбинированный маникюр", price: 50 },
+      { id: "pedicure-bare", label: "Педикюр без покрытия", price: 50 },
+      { id: "pedicure-gel", label: "Педикюр с гель лаком", price: 150 },
+      { id: "pedicure-regular", label: "Педикюр с обычным лаком", price: 100 }
+    ];
+
+    const TIME_SLOTS = [
+      { start: "13:00", end: "14:30" },
+      { start: "14:30", end: "16:00" },
+      { start: "15:30", end: "17:00" }
+    ];
+
+    const state = {
+      selectedServices: new Set(),
+      selectedDate: null,
+      selectedDateLabel: "",
+      selectedTime: null,
+      clientName: "",
+      clientContact: ""
+    };
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const servicesGrid = document.getElementById("servicesGrid");
+    const datesGrid = document.getElementById("datesGrid");
+    const timesGrid = document.getElementById("timesGrid");
+    const summaryBox = document.getElementById("summaryBox");
+    const sendTgBtn = document.getElementById("sendTgBtn");
+    const sendEmailBtn = document.getElementById("sendEmailBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const clientNameInput = document.getElementById("clientName");
+    const clientContactInput = document.getElementById("clientContact");
+
+    function renderServices() {
+      servicesGrid.innerHTML = "";
+      SERVICES.forEach(srv => {
+        const label = document.createElement("label");
+        label.className = "service-option";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = srv.id;
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.selectedServices.add(srv.id);
+          else state.selectedServices.delete(srv.id);
+          label.classList.toggle("checked", cb.checked);
+          updateSummary();
+        });
+        const span = document.createElement("span");
+        span.textContent = `${srv.label} — ${srv.price}₽`;
+        label.appendChild(cb);
+        label.appendChild(span);
+        servicesGrid.appendChild(label);
+      });
+    }
+
+    function getNext7Days() {
+      const days = [];
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        const weekday = d.toLocaleDateString("ru-RU", { weekday: "short" });
+        const dayMonth = d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+        days.push({ iso, weekday, dayMonth });
+      }
+      return days;
+    }
+
+    function renderDates() {
+      datesGrid.innerHTML = "";
+      const days = getNext7Days();
+      days.forEach(({ iso, weekday, dayMonth }) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "date-btn";
+        btn.dataset.iso = iso;
+        btn.innerHTML = `${weekday}<small>${dayMonth}</small>`;
+        btn.addEventListener("click", () => {
+          state.selectedDate = iso;
+          state.selectedDateLabel = `${weekday}, ${dayMonth}`;
+          datesGrid.querySelectorAll(".date-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          updateSummary();
+        });
+        datesGrid.appendChild(btn);
+      });
+    }
+
+    function renderTimes() {
+      timesGrid.innerHTML = "";
+      TIME_SLOTS.forEach(slot => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "time-btn";
+        btn.innerHTML = `${slot.start}<small>до ${slot.end}</small>`;
+        btn.addEventListener("click", () => {
+          state.selectedTime = slot;
+          timesGrid.querySelectorAll(".time-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          updateSummary();
+        });
+        timesGrid.appendChild(btn);
+      });
+    }
+
+    function getSelectedServicesList() {
+      return SERVICES.filter(s => state.selectedServices.has(s.id));
+    }
+
+    function getTotalPrice() {
+      return getSelectedServicesList().reduce((sum, s) => sum + s.price, 0);
+    }
+
+    function updateSummary() {
+      const chosen = getSelectedServicesList();
+      const lines = [];
+
+      if (chosen.length > 0) {
+        const names = chosen.map(s => `${s.label} (${s.price}₽)`).join(", ");
+        lines.push(`<div><span class="ok">✓</span> Услуги: ${names}</div>`);
+      } else {
+        lines.push(`<div class="empty">— Услуги пока не выбраны</div>`);
+      }
+
+      if (state.selectedDateLabel) {
+        lines.push(`<div><span class="ok">✓</span> Дата: ${state.selectedDateLabel}</div>`);
+      } else {
+        lines.push(`<div class="empty">— Дата не выбрана</div>`);
+      }
+
+      if (state.selectedTime) {
+        lines.push(`<div><span class="ok">✓</span> Время: ${state.selectedTime.start}–${state.selectedTime.end} (1 ч 30 мин)</div>`);
+      } else {
+        lines.push(`<div class="empty">— Время не выбрано</div>`);
+      }
+
+      state.clientName = clientNameInput.value.trim();
+      state.clientContact = clientContactInput.value.trim();
+      if (state.clientName || state.clientContact) {
+        lines.push(`<div><span class="ok">✓</span> Контакт: ${escapeHtml(state.clientName)} ${escapeHtml(state.clientContact)}</div>`);
+      } else {
+        lines.push(`<div class="empty">— Укажите имя и телефон/Telegram</div>`);
+      }
+
+      if (chosen.length > 0) {
+        lines.push(`<div class="summary-total">Итого: ${getTotalPrice()} ₽</div>`);
+      }
+
+      summaryBox.innerHTML = lines.join("");
+
+      const ready = chosen.length > 0 && state.selectedDate && state.selectedTime && state.clientContact;
+      sendTgBtn.disabled = !ready;
+      sendEmailBtn.disabled = !ready;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function buildOrderText() {
+      const chosen = getSelectedServicesList();
+      const serviceLines = chosen.map(s => `• ${s.label} — ${s.price}₽`).join("\n");
+      return [
+        "Новая запись на маникюр",
+        "",
+        "Услуги:",
+        serviceLines,
+        "",
+        `Дата: ${state.selectedDateLabel} (${state.selectedDate})`,
+        `Время: ${state.selectedTime.start}–${state.selectedTime.end} (1 ч 30 мин)`,
+        `Итого: ${getTotalPrice()} ₽`,
+        "",
+        `Имя: ${state.clientName || "не указано"}`,
+        `Контакт: ${state.clientContact}`
+      ].join("\n");
+    }
+
+    async function sendToEmail() {
+      statusMsg.textContent = "";
+      statusMsg.className = "status-msg";
+      const subject = encodeURIComponent("Запись на маникюр");
+      const body = encodeURIComponent(buildOrderText());
+      window.location.href = `mailto:${CONFIG.email}?subject=${subject}&body=${body}`;
+      statusMsg.textContent = "Открывается почтовый клиент…";
+      statusMsg.classList.add("success");
+    }
+
+    async function sendToTelegram() {
+      statusMsg.textContent = "";
+      statusMsg.className = "status-msg";
+      const text = buildOrderText();
+
+      if (CONFIG.telegramBotToken && CONFIG.telegramChatId) {
+        try {
+          const resp = await fetch(`https://api.telegram.org/bot${CONFIG.telegramBotToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: CONFIG.telegramChatId,
+              text
+            })
+          });
+          if (!resp.ok) throw new Error("Ошибка Telegram API");
+          statusMsg.textContent = "Заявка отправлена в Telegram!";
+          statusMsg.classList.add("success");
+          return;
+        } catch (e) {
+          statusMsg.textContent = "Не удалось отправить через бота, открываю чат…";
+          statusMsg.classList.add("error");
+        }
+      }
+
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("Запись на маникюр")}&text=${encodeURIComponent(text)}`;
+      window.open(shareUrl, "_blank", "noopener");
+      statusMsg.textContent = "Открыт Telegram для отправки заявки.";
+      statusMsg.classList.add("success");
+    }
+
+    openModalBtn.addEventListener("click", () => {
+      modalOverlay.classList.add("open");
+    });
+    closeModalBtn.addEventListener("click", () => {
+      modalOverlay.classList.remove("open");
+    });
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) modalOverlay.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") modalOverlay.classList.remove("open");
+    });
+
+    clientNameInput.addEventListener("input", updateSummary);
+    clientContactInput.addEventListener("input", updateSummary);
+
+    sendTgBtn.addEventListener("click", sendToTelegram);
+    sendEmailBtn.addEventListener("click", sendToEmail);
+
+    renderServices();
+    renderDates();
+    renderTimes();
+    updateSummary();
+  </script>
+</body>
+</html>
